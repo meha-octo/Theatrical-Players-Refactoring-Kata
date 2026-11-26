@@ -30,8 +30,4 @@ public class StatementPrinter {
     result += String.format("You earned %s credits%n", volumeCredits);
     return result;
   }
-
-  public String printHtml(Invoice invoice, Map<String, Play> plays) {
-    return "<html>" + print(invoice, plays) + "</html>";
-  }
 }

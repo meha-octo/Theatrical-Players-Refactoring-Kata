@@ -1,11 +1,9 @@
 package theatricalplays;
 
 import static org.approvaltests.Approvals.verify;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class StatementPrinterTests {
@@ -14,9 +12,11 @@ class StatementPrinterTests {
   void exampleStatement() {
     Map<String, Play> plays =
         Map.of(
-            "hamlet", new Play("Hamlet", "tragedy"),
-            "as-like", new Play("As You Like It", "comedy"),
-            "othello", new Play("Othello", "tragedy"));
+            "hamlet", new TragedyPlay("Hamlet", "tragedy"),
+            "as-like", new ComedyPlay("As You Like It"),
+            "othello", new TragedyPlay("Othello", "tragedy"),
+            "henry-v", new HistoryPlay("Henry V", "history"),
+            "as-like2", new PastoralPlay("As You Like It", "pastoral"));
 
     Invoice invoice =
         new Invoice(
@@ -26,6 +26,10 @@ class StatementPrinterTests {
                 new Performance("hamlet", 30),
                 new Performance("as-like", 35),
                 new Performance("as-like", 20),
+                new Performance("as-like2", 35),
+                new Performance("as-like2", 20),
+                new Performance("henry-v", 35),
+                new Performance("henry-v", 20),
                 new Performance("othello", 40)));
 
     StatementPrinter statementPrinter = new StatementPrinter();
@@ -38,9 +42,9 @@ class StatementPrinterTests {
   void exampleHtmlStatement() {
     Map<String, Play> plays =
         Map.of(
-            "hamlet", new Play("Hamlet", "tragedy"),
-            "as-like", new Play("As You Like It", "comedy"),
-            "othello", new Play("Othello", "tragedy"));
+            "hamlet", new TragedyPlay("Hamlet", "tragedy"),
+            "as-like", new ComedyPlay("As You Like It"),
+            "othello", new TragedyPlay("Othello", "tragedy"));
 
     Invoice invoice =
         new Invoice(
@@ -52,25 +56,8 @@ class StatementPrinterTests {
                 new Performance("as-like", 20),
                 new Performance("othello", 40)));
 
-    StatementPrinter statementPrinter = new StatementPrinter();
-    var result = statementPrinter.printHtml(invoice, plays);
+    StatementPrinter statementPrinter = new HtmlStatementPrinter();
+    var result = statementPrinter.print(invoice, plays);
     verify(result);
-  }
-
-  @Test
-  void statementWithNewPlayTypes() {
-    Map<String, Play> plays =
-        Map.of(
-            "henry-v", new Play("Henry V", "history"),
-            "as-like", new Play("As You Like It", "pastoral"));
-
-    Invoice invoice =
-        new Invoice(
-            "BigCo", List.of(new Performance("henry-v", 53), new Performance("as-like", 55)));
-
-    StatementPrinter statementPrinter = new StatementPrinter();
-    Error error =
-        Assertions.assertThrows(Error.class, () -> statementPrinter.print(invoice, plays));
-    assertEquals("unknown type: history", error.getMessage());
   }
 }
