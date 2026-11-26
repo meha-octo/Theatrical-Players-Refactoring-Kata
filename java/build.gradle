@@ -18,8 +18,15 @@ repositories {
 
 test {
     useJUnitPlatform()
+    // testLogging {
+    //     events "passed", "skipped", "failed"
+    // }
     testLogging {
-        events "passed", "skipped", "failed"
+        events "failed"
+        exceptionFormat = 'full'
+        showExceptions = true
+        showCauses = true
+        showStackTraces = true
     }
 }
 
